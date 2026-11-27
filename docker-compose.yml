@@ -1,0 +1,21 @@
+# Pi-hole v6 chạy bằng Docker
+# Khởi động:  docker compose up -d
+# Dashboard:  http://<IP-máy-chủ>/admin
+services:
+  pihole:
+    container_name: pihole
+    image: pihole/pihole:latest   # nên đổi sang một tag cố định sau khi chạy ổn
+    ports:
+      - "53:53/tcp"     # DNS qua TCP
+      - "53:53/udp"     # DNS qua UDP (phần lớn truy vấn)
+      - "80:80/tcp"     # giao diện web quản trị
+    environment:
+      TZ: "Asia/Ho_Chi_Minh"
+      FTLCONF_webserver_api_password: "${PIHOLE_PASSWORD}"
+      FTLCONF_dns_listeningMode: "all"            # nhận truy vấn từ mọi thiết bị trong LAN
+      FTLCONF_dns_upstreams: "${UPSTREAM_DNS}"    # DNS cấp trên khi tên miền không bị chặn
+    volumes:
+      - "./etc-pihole:/etc/pihole"   # lưu cấu hình và danh sách chặn ra ngoài container
+    cap_add:
+      - SYS_NICE
+    restart: unless-stopped

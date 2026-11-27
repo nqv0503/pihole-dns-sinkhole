@@ -1,0 +1,7 @@
+# Danh sách chặn bổ sung (dán vào Pi-hole: Lists -> Add a new list)
+# Mặc định Pi-hole đã có StevenBlack Unified hosts
+https://raw.githubusercontent.com/StevenBlack/hosts/master/hosts
+# Quảng cáo và theo dõi dành riêng cho Việt Nam
+https://raw.githubusercontent.com/bigdargon/hostsVN/master/hosts
+# Tên miền độc hại / phishing
+https://urlhaus.abuse.ch/downloads/hostfile/
