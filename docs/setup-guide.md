@@ -11,6 +11,16 @@ Chọn một trong các phương án:
 
 ⚠️ **Không nên dùng WSL**: WSL mặc định nằm sau NAT của Windows nên các thiết bị khác trong LAN không gửi truy vấn tới được.
 
+### Tạo máy ảo bằng VirtualBox (cách đã dùng trong dự án)
+1. Tải **VirtualBox** (gói *Windows hosts*) và **Ubuntu Server LTS** (file `.iso`, khoảng 2,7 GB). Kiểm tra dung lượng file ISO sau khi tải: file thiếu sẽ gây lỗi `VERR_NOT_SUPPORTED` khi gắn vào máy ảo.
+2. **New** → đặt tên `pihole`, chọn file ISO. Nếu VirtualBox không tự nhận ra, chọn tay **OS: Linux / Ubuntu (64-bit)** và **bỏ tích** *Unattended Installation*.
+3. Cấu hình: **2048 MB RAM, 2 CPU, ổ đĩa 20 GB**.
+4. **Settings → Network → Adapter 1 → Bridged Adapter**, chọn card Wi-Fi hoặc Ethernet của máy thật.
+5. **Start** → cài Ubuntu Server. Ở màn hình *Network*, ghi lại IP nhận được. Ở màn hình *SSH*, tích **Install OpenSSH server**.
+6. Sau khi cài xong, từ Windows: `ssh <username>@<IP-máy-ảo>`.
+
+⚠️ Với Bridged, máy ảo nằm ở mạng mà máy thật đang kết nối. Nếu laptop đổi sang Wi-Fi khác, máy ảo cũng đổi IP theo.
+
 ## 2. Đặt IP tĩnh cho máy chủ
 DNS server phải có địa chỉ cố định. Có 2 cách:
 - **Cách 1 (khuyên dùng):** trong router, mục **DHCP Reservation / Address Reservation**, gán cố định một IP (ví dụ `192.168.0.2`) cho MAC của máy chủ.
@@ -19,7 +29,7 @@ DNS server phải có địa chỉ cố định. Có 2 cách:
 network:
   version: 2
   ethernets:
-    eth0:                       # đổi theo tên card, xem bằng lệnh: ip a
+    enp0s3:                     # đổi theo tên card, xem bằng lệnh: ip a
       addresses: [192.168.0.2/24]
       routes:
         - to: default
@@ -30,10 +40,11 @@ network:
 Sau đó chạy `sudo netplan apply`.
 
 ## 3. Cài Docker
+Dùng gói có sẵn trong kho của Ubuntu (ổn định, hỗ trợ cả bản Ubuntu mới nhất):
 ```bash
-curl -fsSL https://get.docker.com | sudo sh
-sudo usermod -aG docker $USER     # đăng xuất rồi đăng nhập lại để có hiệu lực
-docker --version
+sudo apt update && sudo apt install -y docker.io docker-compose-v2 git
+sudo usermod -aG docker $USER     # đăng xuất rồi SSH lại để có hiệu lực
+docker --version && docker compose version
 ```
 
 ## 4. Giải phóng cổng 53 trên Ubuntu
